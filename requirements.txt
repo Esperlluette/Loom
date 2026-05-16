@@ -1,0 +1,10 @@
+aiohttp
+watchfiles
+pyyaml==6.0.2
+jmespath==1.0.1
+neomodel==5.3.3
+
+# tests
+pytest
+pytest-asyncio
+aioresponses
