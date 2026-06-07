@@ -1,0 +1,19 @@
+id: related_hn_stories
+runs_after: [hn_top_stories]
+match:
+  left: Story
+  right: Story
+  signals:
+    - type: keyword_overlap
+      left_field: title
+      right_field: title
+      weight: 0.7
+    - type: exact
+      left_field: author
+      right_field: author
+      weight: 0.3
+  threshold: 0.4
+creates:
+  rel: RELATED_TO
+  properties:
+    confidence: <score calculé>
