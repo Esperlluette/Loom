@@ -4,6 +4,12 @@ pyyaml==6.0.2
 jmespath==1.0.1
 neomodel==5.3.3
 
+# web ui
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+
 # tests
 pytest
 pytest-asyncio

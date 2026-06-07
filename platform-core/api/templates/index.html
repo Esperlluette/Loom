@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loom</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #0f172a;
+    --surface: #1e293b;
+    --border:  #334155;
+    --muted:   #64748b;
+    --text:    #e2e8f0;
+    --accent:  #3b82f6;
+    --green:   #22c55e;
+    --yellow:  #eab308;
+    --red:     #ef4444;
+    --radius:  6px;
+    --font:    'Segoe UI', system-ui, sans-serif;
+    --mono:    'Cascadia Code', 'Fira Code', ui-monospace, monospace;
+  }
+
+  body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+
+  /* ── Nav ── */
+  nav {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 24px; height: 52px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  nav .logo { font-weight: 700; font-size: 16px; letter-spacing: -.5px; color: var(--text); }
+  nav .logo span { color: var(--accent); }
+  .tabs { display: flex; gap: 2px; margin-left: auto; }
+  .tab {
+    padding: 6px 16px; border: none; border-radius: var(--radius);
+    background: transparent; color: var(--muted); cursor: pointer; font-size: 13px;
+  }
+  .tab:hover { background: var(--border); color: var(--text); }
+  .tab.active { background: var(--accent); color: #fff; }
+
+  /* ── Layout ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 12px; overflow: hidden;
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; cursor: pointer; user-select: none;
+  }
+  .card-header:hover { background: rgba(255,255,255,.03); }
+  .card-header .name { font-weight: 600; font-size: 15px; }
+  .card-header .path { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .card-header .badges { display: flex; gap: 6px; margin-left: auto; }
+  .badge {
+    padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;
+    background: var(--border); color: var(--muted);
+  }
+  .badge.blue { background: rgba(59,130,246,.15); color: var(--accent); }
+  .card-body { padding: 0 16px 16px; border-top: 1px solid var(--border); }
+  .card-body.hidden { display: none; }
+
+  /* ── Section inside card ── */
+  .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase;
+    color: var(--muted); letter-spacing: .08em; padding: 12px 0 6px; }
+  .item-row {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.03);
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-id { font-family: var(--mono); font-size: 12px; color: var(--accent); min-width: 180px; }
+  .item-type { font-size: 11px; padding: 1px 6px; border-radius: 3px;
+    background: var(--border); color: var(--muted); }
+  .item-detail { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .signal-row { display: flex; gap: 8px; padding: 2px 0; align-items: center; font-size: 12px; }
+  .signal-weight { font-family: var(--mono); font-size: 11px; color: var(--yellow); min-width: 32px; text-align: right; }
+  .arrow { color: var(--muted); }
+
+  /* ── Remove button ── */
+  .btn-remove {
+    border: 1px solid var(--border); background: transparent; color: var(--red);
+    padding: 3px 10px; border-radius: var(--radius); cursor: pointer; font-size: 12px;
+  }
+  .btn-remove:hover { background: rgba(239,68,68,.1); }
+
+  /* ── Add package form ── */
+  .add-form { display: flex; gap: 8px; margin-top: 16px; }
+  .add-form input {
+    flex: 1; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text); font-size: 13px; font-family: var(--mono);
+  }
+  .add-form input:focus { outline: none; border-color: var(--accent); }
+  .btn-primary {
+    padding: 8px 18px; background: var(--accent); color: #fff; border: none;
+    border-radius: var(--radius); cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-primary:disabled { opacity: .5; cursor: default; }
+
+  /* ── Graph stats ── */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .stat-card h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: .08em; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  tr:last-child td { border-bottom: none; }
+  .count { font-family: var(--mono); color: var(--accent); font-weight: 600; }
+  .label-name { font-family: var(--mono); font-size: 13px; }
+
+  /* ── Relationships table ── */
+  .rels-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .rels-table-wrap h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: .08em; padding: 12px 16px 8px; border-bottom: 1px solid var(--border); }
+  .rels-table-wrap table { margin: 0; }
+  .rels-table-wrap td { font-size: 12px; }
+  .confidence-bar { display: flex; align-items: center; gap: 8px; }
+  .bar { height: 4px; border-radius: 2px; background: var(--accent); min-width: 2px; }
+  .conf-val { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .rel-type { font-family: var(--mono); font-size: 11px; padding: 1px 6px; background: rgba(59,130,246,.15); color: var(--accent); border-radius: 3px; }
+  .graph-toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  .btn-secondary {
+    padding: 6px 14px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); border-radius: var(--radius); cursor: pointer; font-size: 12px;
+  }
+  .btn-secondary:hover { background: var(--border); }
+
+  /* ── Run tab ── */
+  .run-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .status-dot.running { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+  .status-dot.done    { background: var(--green); }
+  .status-dot.error   { background: var(--red); }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .4 } }
+  .status-text { font-size: 13px; color: var(--muted); }
+  #run-logs {
+    background: #0a0e1a; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 16px; height: 420px; overflow-y: auto;
+    font-family: var(--mono); font-size: 12px; line-height: 1.6;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  .log-INFO    { color: #94a3b8; }
+  .log-WARNING { color: var(--yellow); }
+  .log-ERROR   { color: var(--red); }
+
+  /* ── Misc ── */
+  .empty { color: var(--muted); font-size: 13px; padding: 16px 0; }
+  .error-msg { color: var(--red); font-size: 13px; padding: 12px; background: rgba(239,68,68,.08); border-radius: var(--radius); margin: 8px 0; }
+  .chevron { transition: transform .2s; color: var(--muted); }
+  .chevron.open { transform: rotate(90deg); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">&#x1F9F5; <span>Loom</span></div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('packages')">Packages</button>
+    <button class="tab" onclick="showTab('graph')">Graph</button>
+    <button class="tab" onclick="showTab('run')">Run</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ── PACKAGES ── -->
+  <div id="tab-packages" class="tab-content active">
+    <div id="packages-list"><p class="empty">Chargement…</p></div>
+    <div class="add-form">
+      <input id="new-pkg-path" type="text" placeholder="packages/mon-package" autocomplete="off">
+      <button class="btn-primary" onclick="addPackage()">+ Ajouter</button>
+    </div>
+    <div id="add-error"></div>
+  </div>
+
+  <!-- ── GRAPH ── -->
+  <div id="tab-graph" class="tab-content">
+    <div class="graph-toolbar">
+      <button class="btn-secondary" onclick="loadGraph()">↻ Rafraîchir</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Nœuds</h3>
+        <table><thead><tr><th>Label</th><th>Count</th></tr></thead>
+        <tbody id="nodes-body"><tr><td colspan="2" class="empty">—</td></tr></tbody></table>
+      </div>
+      <div class="stat-card">
+        <h3>Relations</h3>
+        <table><thead><tr><th>Type</th><th>Count</th></tr></thead>
+        <tbody id="rels-body"><tr><td colspan="2" class="empty">—</td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="rels-table-wrap">
+      <h3>Relations avec score de confiance</h3>
+      <table>
+        <thead><tr><th>Source</th><th></th><th>Relation</th><th></th><th>Cible</th><th>Confiance</th></tr></thead>
+        <tbody id="computed-rels-body"><tr><td colspan="6" class="empty" style="padding:12px 16px">—</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── RUN ── -->
+  <div id="tab-run" class="tab-content">
+    <div class="run-header">
+      <button class="btn-primary" id="run-btn" onclick="triggerRun()">▶ Run Pipeline</button>
+      <div class="status-dot" id="status-dot"></div>
+      <span class="status-text" id="status-text">idle</span>
+    </div>
+    <pre id="run-logs"></pre>
+  </div>
+
+</main>
+
+<script>
+// ── Tab navigation ─────────────────────────────────────────────────────────
+
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'graph') loadGraph();
+  if (name === 'run') pollRunStatus();
+}
+
+// ── Packages ───────────────────────────────────────────────────────────────
+
+async function loadPackages() {
+  const list = document.getElementById('packages-list');
+  try {
+    const pkgs = await api('/api/packages');
+    if (!pkgs.length) {
+      list.innerHTML = '<p class="empty">Aucun package dans motor.yaml.</p>';
+      return;
+    }
+    list.innerHTML = pkgs.map(renderPackage).join('');
+  } catch(e) {
+    list.innerHTML = `<div class="error-msg">${e.message}</div>`;
+  }
+}
+
+function renderPackage(pkg) {
+  const id = 'pkg-' + pkg.name;
+  return `
+  <div class="card">
+    <div class="card-header" onclick="toggleCard('${id}')">
+      <span class="chevron" id="chev-${id}">&#9654;</span>
+      <div>
+        <div class="name">${pkg.name}${!pkg.exists ? ' <span style="color:var(--red);font-size:11px">[introuvable]</span>' : ''}</div>
+        <div class="path">${pkg.path}</div>
+      </div>
+      <div class="badges">
+        <span class="badge blue">${pkg.sources.length} source${pkg.sources.length>1?'s':''}</span>
+        <span class="badge">${pkg.schemas.length} schéma${pkg.schemas.length>1?'s':''}</span>
+        ${pkg.computations.length ? `<span class="badge blue">${pkg.computations.length} comp.</span>` : ''}
+      </div>
+      <button class="btn-remove" onclick="removePackage(event,'${pkg.name}')">Retirer</button>
+    </div>
+    <div class="card-body hidden" id="${id}">
+      ${renderSources(pkg.sources)}
+      ${renderSchemas(pkg.schemas)}
+      ${renderComputations(pkg.computations)}
+    </div>
+  </div>`;
+}
+
+function renderSources(sources) {
+  if (!sources.length) return '';
+  return `<div class="section-title">Sources</div>` +
+    sources.map(s => `
+    <div class="item-row">
+      <span class="item-id">${s.id}</span>
+      <span class="item-type">${s.type}</span>
+      <span class="item-detail">${s.endpoint || ''}</span>
+      ${s.one_shot ? '<span class="item-type" style="color:var(--green)">one-shot</span>' :
+        s.interval_seconds ? `<span class="item-detail">every ${s.interval_seconds}s</span>` : ''}
+    </div>`).join('');
+}
+
+function renderSchemas(schemas) {
+  if (!schemas.length) return '';
+  return `<div class="section-title">Schémas</div>` +
+    schemas.map(s => `
+    <div class="item-row">
+      <span class="item-id">${s.type}</span>
+      <span class="item-detail">unique: <strong style="color:var(--text)">${s.unique_key}</strong></span>
+      <span class="item-detail">${s.field_count} champs</span>
+      ${s.link_count ? `<span class="item-detail">${s.link_count} lien(s)</span>` : ''}
+    </div>`).join('');
+}
+
+function renderComputations(comps) {
+  if (!comps.length) return '';
+  return `<div class="section-title">Computations</div>` +
+    comps.map(c => `
+    <div style="padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.04);">
+      <div class="item-row" style="border:none;padding:0 0 4px">
+        <span class="item-id">${c.id}</span>
+        <span class="item-detail">
+          <strong>${c.left}</strong>
+          <span class="arrow"> × </span>
+          <strong>${c.right}</strong>
+          <span class="arrow"> → </span>
+          <span class="rel-type">${c.rel}</span>
+          <span class="item-detail" style="margin-left:8px">seuil: ${c.threshold}</span>
+        </span>
+      </div>
+      ${c.signals.map(sig => `
+        <div class="signal-row" style="padding-left:180px">
+          <span class="item-type">${sig.type}</span>
+          <span class="item-detail">${sig.left_field}</span>
+          <span class="arrow">↔</span>
+          <span class="item-detail">${sig.right_field}</span>
+          <span class="signal-weight">×${sig.weight}</span>
+        </div>`).join('')}
+      ${c.runs_after.length ? `<div style="padding-left:180px;padding-top:4px;font-size:11px;color:var(--muted)">runs_after: ${c.runs_after.join(', ')}</div>` : ''}
+    </div>`).join('');
+}
+
+function toggleCard(id) {
+  const body = document.getElementById(id);
+  const chev = document.getElementById('chev-' + id);
+  body.classList.toggle('hidden');
+  chev.classList.toggle('open');
+}
+
+async function addPackage() {
+  const input = document.getElementById('new-pkg-path');
+  const errEl = document.getElementById('add-error');
+  const path = input.value.trim();
+  if (!path) return;
+  errEl.innerHTML = '';
+  try {
+    await api('/api/packages', { method: 'POST', body: JSON.stringify({ path }) });
+    input.value = '';
+    await loadPackages();
+  } catch(e) {
+    errEl.innerHTML = `<div class="error-msg" style="margin-top:8px">${e.message}</div>`;
+  }
+}
+
+async function removePackage(event, name) {
+  event.stopPropagation();
+  if (!confirm(`Retirer "${name}" de motor.yaml ?`)) return;
+  await api(`/api/packages/${name}`, { method: 'DELETE' });
+  await loadPackages();
+}
+
+// ── Graph ──────────────────────────────────────────────────────────────────
+
+async function loadGraph() {
+  document.getElementById('nodes-body').innerHTML = '<tr><td colspan="2">Chargement…</td></tr>';
+  document.getElementById('rels-body').innerHTML = '<tr><td colspan="2">Chargement…</td></tr>';
+  document.getElementById('computed-rels-body').innerHTML = '<tr><td colspan="6">Chargement…</td></tr>';
+
+  try {
+    const [stats, rels] = await Promise.all([
+      api('/api/graph/stats'),
+      api('/api/graph/relationships'),
+    ]);
+
+    document.getElementById('nodes-body').innerHTML = stats.nodes.length
+      ? stats.nodes.map(n => `<tr><td class="label-name">${n.label}</td><td class="count">${n.count}</td></tr>`).join('')
+      : '<tr><td colspan="2" class="empty">Aucun nœud</td></tr>';
+
+    document.getElementById('rels-body').innerHTML = stats.relationships.length
+      ? stats.relationships.map(r => `<tr><td class="label-name">${r.type}</td><td class="count">${r.count}</td></tr>`).join('')
+      : '<tr><td colspan="2" class="empty">Aucune relation</td></tr>';
+
+    document.getElementById('computed-rels-body').innerHTML = rels.length
+      ? rels.map(r => {
+          const pct = Math.round(r.confidence * 100);
+          return `<tr>
+            <td><span class="label-name" style="color:var(--muted);font-size:11px">${r.left_label}</span><br><span style="font-size:13px">${r.left_name}</span></td>
+            <td class="arrow">→</td>
+            <td><span class="rel-type">${r.rel}</span></td>
+            <td class="arrow">→</td>
+            <td><span class="label-name" style="color:var(--muted);font-size:11px">${r.right_label}</span><br><span style="font-size:13px">${r.right_name}</span></td>
+            <td>
+              <div class="confidence-bar">
+                <div class="bar" style="width:${pct}px"></div>
+                <span class="conf-val">${r.confidence}</span>
+              </div>
+            </td>
+          </tr>`;
+        }).join('')
+      : '<tr><td colspan="6" style="padding:12px 16px;color:var(--muted)">Aucune relation avec score de confiance</td></tr>';
+
+  } catch(e) {
+    const msg = `<tr><td colspan="6" class="error-msg">${e.message}</td></tr>`;
+    document.getElementById('nodes-body').innerHTML = msg;
+  }
+}
+
+// ── Run ────────────────────────────────────────────────────────────────────
+
+let _logSource = null;
+let _pollTimer = null;
+
+async function triggerRun() {
+  const btn = document.getElementById('run-btn');
+  try {
+    await api('/api/run', { method: 'POST' });
+    document.getElementById('run-logs').innerHTML = '';
+    btn.disabled = true;
+    startLogStream();
+    pollRunStatus();
+  } catch(e) {
+    appendLog('ERROR: ' + e.message);
+  }
+}
+
+function startLogStream() {
+  if (_logSource) _logSource.close();
+  _logSource = new EventSource('/api/run/logs');
+  _logSource.onmessage = e => appendLog(e.data);
+  _logSource.addEventListener('done', e => {
+    _logSource.close();
+    _logSource = null;
+    setStatus(e.data);
+    document.getElementById('run-btn').disabled = false;
+  });
+}
+
+function appendLog(line) {
+  const el = document.getElementById('run-logs');
+  const level = line.startsWith('ERROR') ? 'ERROR' : line.startsWith('WARNING') ? 'WARNING' : 'INFO';
+  const span = document.createElement('span');
+  span.className = 'log-' + level;
+  span.textContent = line + '\n';
+  el.appendChild(span);
+  el.scrollTop = el.scrollHeight;
+}
+
+function setStatus(status) {
+  document.getElementById('status-text').textContent = status;
+  const dot = document.getElementById('status-dot');
+  dot.className = 'status-dot ' + status;
+  clearTimeout(_pollTimer);
+}
+
+async function pollRunStatus() {
+  try {
+    const state = await api('/api/run/status');
+    setStatus(state.status);
+    if (state.status === 'running') {
+      _pollTimer = setTimeout(pollRunStatus, 1000);
+    }
+  } catch(e) { /* ignore */ }
+}
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(body.detail || res.statusText);
+  }
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+
+loadPackages();
+pollRunStatus();
+</script>
+</body>
+</html>
