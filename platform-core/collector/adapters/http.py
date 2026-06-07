@@ -27,6 +27,7 @@ class HttpAdapter(AbstractAdapter):
         self._event_type: str = config.get("event_type", "resource.collected")
         self._content_type: str = config.get("content_type", "application/json")
         self._interval: float = float(config.get("interval_seconds", 60.0))
+        self._one_shot: bool = bool(config.get("one_shot", False))
 
     @property
     def source_id(self) -> str:
@@ -47,6 +48,8 @@ class HttpAdapter(AbstractAdapter):
                     raise
                 except Exception as exc:
                     logger.warning("%s — erreur ignorée : %s", self._source_id, exc)
+                if self._one_shot:
+                    return
                 await asyncio.sleep(self._interval)
 
     async def _fetch_and_push(

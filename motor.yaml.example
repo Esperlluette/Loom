@@ -1,0 +1,4 @@
+neo4j: bolt://neo4j:password@localhost:7687
+
+packages:
+  - packages/hackernews

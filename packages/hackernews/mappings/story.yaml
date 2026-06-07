@@ -1,0 +1,17 @@
+target_type: Story
+iterate: hits
+maps:
+  - from: objectID
+    to: object_id
+  - from: title
+    to: title
+  - from: url
+    to: url
+  - from: author
+    to: author
+  - from: points
+    to: points
+  - from: num_comments
+    to: num_comments
+  - from: created_at
+    to: created_at
