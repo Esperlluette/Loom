@@ -13,7 +13,7 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
 _HERE = Path(__file__).parent
-_INDEX_HTML = (_HERE / "templates" / "index.html").read_text(encoding="utf-8")
+_INDEX_HTML_PATH = _HERE / "templates" / "index.html"
 
 MOTOR_PATH = Path(os.getenv("MOTOR_YAML", "motor.yaml"))
 _VALID_SUBDIRS = {"sources", "mappings", "schemas", "computations"}
@@ -160,7 +160,7 @@ def _resolve_file(name: str, subdir: str, filename: str) -> Path:
 
 @app.get("/", response_class=HTMLResponse)
 async def index() -> HTMLResponse:
-    return HTMLResponse(_INDEX_HTML)
+    return HTMLResponse(_INDEX_HTML_PATH.read_text(encoding="utf-8"))
 
 
 # ---------------------------------------------------------------------------
