@@ -150,6 +150,11 @@ async def add_package(body: _AddBody) -> dict:
     packages = motor.get("packages", [])
     if path in packages:
         raise HTTPException(409, "Package déjà présent dans motor.yaml")
+
+    pkg_path = Path(path)
+    for subdir in ("sources", "mappings", "schemas", "computations"):
+        (pkg_path / subdir).mkdir(parents=True, exist_ok=True)
+
     packages.append(path)
     motor["packages"] = packages
     _write_motor(motor)
