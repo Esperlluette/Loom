@@ -158,6 +158,47 @@
   .error-msg { color: var(--red); font-size: 13px; padding: 12px; background: rgba(239,68,68,.08); border-radius: var(--radius); margin: 8px 0; }
   .chevron { transition: transform .2s; color: var(--muted); font-size: 10px; }
   .chevron.open { transform: rotate(90deg); }
+
+  /* ── Docs ── */
+  .docs { display: grid; grid-template-columns: 200px 1fr; gap: 32px; align-items: start; }
+  .docs-nav { position: sticky; top: 72px; }
+  .docs-nav a { display: block; padding: 5px 10px; color: var(--muted); text-decoration: none;
+    font-size: 13px; border-left: 2px solid var(--border); margin-bottom: 2px; }
+  .docs-nav a:hover { color: var(--text); border-left-color: var(--accent); }
+  .docs-nav a.active { color: var(--accent); border-left-color: var(--accent); }
+  .docs-nav .nav-group { font-size: 10px; font-weight: 700; text-transform: uppercase;
+    color: var(--muted); letter-spacing: .1em; padding: 12px 10px 4px; }
+  .docs-content section { margin-bottom: 48px; scroll-margin-top: 72px; }
+  .docs-content h2 { font-size: 20px; font-weight: 700; margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .docs-content h3 { font-size: 14px; font-weight: 700; margin: 20px 0 8px; color: var(--accent); }
+  .docs-content p { color: #94a3b8; margin-bottom: 12px; line-height: 1.7; }
+  .docs-content ul { color: #94a3b8; padding-left: 20px; margin-bottom: 12px; }
+  .docs-content li { margin-bottom: 4px; line-height: 1.7; }
+  .docs-content code { font-family: var(--mono); font-size: 12px; background: var(--border);
+    padding: 1px 5px; border-radius: 3px; color: var(--text); }
+  .docs-content pre { background: #0a0e1a; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; margin: 12px 0; overflow-x: auto; }
+  .docs-content pre code { background: none; padding: 0; font-size: 12px; line-height: 1.7; color: #e2e8f0; }
+  .docs-content .ky { color: #7dd3fc; }  /* key */
+  .docs-content .vl { color: #86efac; }  /* value string */
+  .docs-content .nb { color: #fca5a5; }  /* number/bool */
+  .docs-content .cm { color: #475569; font-style: italic; }  /* comment */
+  .pipeline { display: flex; align-items: center; gap: 0; flex-wrap: wrap; margin: 16px 0; }
+  .pipe-step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 6px 14px; font-size: 12px; font-family: var(--mono); color: var(--accent); white-space: nowrap; }
+  .pipe-arrow { color: var(--muted); padding: 0 6px; font-size: 16px; }
+  .prop-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  .prop-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); font-weight: 600; padding: 6px 10px; text-align: left;
+    border-bottom: 1px solid var(--border); }
+  .prop-table td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,.04);
+    font-size: 13px; vertical-align: top; }
+  .prop-table td:first-child { font-family: var(--mono); color: var(--accent); white-space: nowrap; }
+  .prop-table td:last-child { color: #94a3b8; }
+  .prop-table tr:last-child td { border-bottom: none; }
+  .req { color: var(--red); font-size: 10px; vertical-align: super; }
+  .opt { color: var(--muted); font-size: 10px; vertical-align: super; }
 </style>
 </head>
 <body>
@@ -168,6 +209,7 @@
     <button class="tab active" onclick="showTab('packages',this)">Packages</button>
     <button class="tab" onclick="showTab('graph',this)">Graph</button>
     <button class="tab" onclick="showTab('run',this)">Run</button>
+    <button class="tab" onclick="showTab('docs',this)">Docs</button>
   </div>
 </nav>
 
@@ -217,6 +259,230 @@
       <span class="status-text" id="status-text">idle</span>
     </div>
     <pre id="run-logs"></pre>
+  </div>
+
+
+  <!-- DOCS -->
+  <div id="tab-docs" class="tab-content">
+    <div class="docs">
+
+      <nav class="docs-nav">
+        <div class="nav-group">Démarrage</div>
+        <a href="#overview">Vue d'ensemble</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#quickstart">Quickstart</a>
+        <div class="nav-group">Référence</div>
+        <a href="#sources">Sources</a>
+        <a href="#mappings">Mappings</a>
+        <a href="#schemas">Schémas</a>
+        <a href="#computations">Computations</a>
+        <div class="nav-group">Signaux</div>
+        <a href="#exact">exact</a>
+        <a href="#keyword_overlap">keyword_overlap</a>
+      </nav>
+
+      <div class="docs-content">
+
+        <section id="overview">
+          <h2>Vue d'ensemble</h2>
+          <p>Loom est une plateforme générique d'ingestion de données vers Neo4j. Elle collecte des données depuis des sources hétérogènes, les transforme en nœuds de graphe, puis calcule des relations de confiance entre entités de types différents.</p>
+          <p>Tout est piloté par des fichiers YAML déclaratifs groupés en <strong>packages</strong>. Le moteur (<code>platform-core/</code>) ne connaît pas le domaine métier — c'est le package qui le définit.</p>
+        </section>
+
+        <section id="pipeline">
+          <h2>Pipeline</h2>
+          <div class="pipeline">
+            <span class="pipe-step">Source</span><span class="pipe-arrow">→</span>
+            <span class="pipe-step">Collector</span><span class="pipe-arrow">→</span>
+            <span class="pipe-step">Queue</span><span class="pipe-arrow">→</span>
+            <span class="pipe-step">Processor</span><span class="pipe-arrow">→</span>
+            <span class="pipe-step">OntologyEngine</span><span class="pipe-arrow">→</span>
+            <span class="pipe-step">Neo4j</span><span class="pipe-arrow">→</span>
+            <span class="pipe-step">Computation</span>
+          </div>
+          <ul>
+            <li>Le <strong>Collector</strong> interroge la source (HTTP polling, fichier statique, surveillance de fichier) et pousse des <code>RawDocument</code> dans une queue asyncio.</li>
+            <li>Le <strong>Processor</strong> extrait les champs via JMESPath et produit des <code>MappedRecord</code>.</li>
+            <li>L'<strong>OntologyEngine</strong> fait un <code>MERGE</code> de chaque nœud dans Neo4j selon le schéma, puis résout les liens déclarés.</li>
+            <li>La <strong>Computation</strong> tourne après l'ingestion complète : compare les nœuds deux à deux, calcule un score pondéré, et crée des relations au-dessus du seuil.</li>
+          </ul>
+        </section>
+
+        <section id="quickstart">
+          <h2>Quickstart</h2>
+          <h3>Structure d'un package</h3>
+          <pre><code>packages/mon-package/
+  sources/        ← une source par fichier YAML
+  mappings/       ← transformation JMESPath
+  schemas/        ← définition des nœuds Neo4j
+  computations/   ← règles de matching inter-entités</code></pre>
+
+          <h3>Lancer le pipeline</h3>
+          <pre><code>PYTHONPATH=platform-core .venv/bin/python -m orchestrator</code></pre>
+
+          <h3>motor.yaml</h3>
+          <p>Fichier de configuration à la racine. Déclare l'URL Neo4j et la liste des packages actifs.</p>
+          <pre><code><span class="ky">neo4j</span>: <span class="vl">bolt://neo4j:password@localhost:7687</span>
+
+<span class="ky">packages</span>:
+  - <span class="vl">packages/mon-package</span></code></pre>
+        </section>
+
+        <section id="sources">
+          <h2>Sources</h2>
+          <p>Chaque fichier dans <code>sources/</code> décrit une source de données. Le champ <code>type</code> détermine l'adaptateur.</p>
+
+          <h3>Type <code>http</code> — polling HTTP</h3>
+          <pre><code><span class="ky">id</span>: <span class="vl">hn_top_stories</span>
+<span class="ky">type</span>: <span class="vl">http</span>
+<span class="ky">url</span>: <span class="vl">https://hn.algolia.com/api/v1/search?tags=front_page</span>
+<span class="ky">event_type</span>: <span class="vl">hn.story.collected</span>
+<span class="ky">interval_seconds</span>: <span class="nb">300</span>
+<span class="ky">one_shot</span>: <span class="nb">true</span>
+<span class="ky">processor</span>: <span class="vl">json</span>
+<span class="ky">mapping</span>: <span class="vl">mappings/story.yaml</span></code></pre>
+
+          <h3>Type <code>static</code> — fichier JSON local</h3>
+          <pre><code><span class="ky">id</span>: <span class="vl">demo_articles</span>
+<span class="ky">type</span>: <span class="vl">static</span>
+<span class="ky">path</span>: <span class="vl">data/articles.json</span>  <span class="cm"># relatif au dossier du package</span>
+<span class="ky">event_type</span>: <span class="vl">demo.article.collected</span>
+<span class="ky">processor</span>: <span class="vl">json</span>
+<span class="ky">mapping</span>: <span class="vl">mappings/article.yaml</span></code></pre>
+
+          <table class="prop-table">
+            <thead><tr><th>Champ</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>id <span class="req">*</span></td><td>string</td><td>Identifiant unique de la source</td></tr>
+              <tr><td>type <span class="req">*</span></td><td>http | static | file</td><td>Adaptateur à utiliser</td></tr>
+              <tr><td>processor <span class="req">*</span></td><td>json</td><td>Processeur de transformation</td></tr>
+              <tr><td>mapping <span class="req">*</span></td><td>path</td><td>Chemin vers le fichier mapping (relatif au package)</td></tr>
+              <tr><td>one_shot <span class="opt">opt</span></td><td>bool</td><td>Terminer après le premier fetch (défaut: false)</td></tr>
+              <tr><td>interval_seconds <span class="opt">opt</span></td><td>number</td><td>Intervalle de polling en secondes (défaut: 60)</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="mappings">
+          <h2>Mappings</h2>
+          <p>Transforme le JSON brut en <code>MappedRecord</code> via JMESPath. <code>iterate</code> pointe vers un tableau — chaque élément devient un nœud.</p>
+          <pre><code><span class="ky">target_type</span>: <span class="vl">Article</span>
+<span class="ky">iterate</span>: <span class="vl">articles</span>       <span class="cm"># chemin JMESPath vers le tableau</span>
+<span class="ky">maps</span>:
+  - <span class="ky">from</span>: <span class="vl">id</span>           <span class="cm"># champ dans chaque élément</span>
+    <span class="ky">to</span>: <span class="vl">article_id</span>    <span class="cm"># propriété sur le nœud Neo4j</span>
+  - <span class="ky">from</span>: <span class="vl">title</span>
+    <span class="ky">to</span>: <span class="vl">title</span>
+  - <span class="ky">from</span>: <span class="vl">author</span>
+    <span class="ky">to</span>: <span class="vl">author</span></code></pre>
+          <table class="prop-table">
+            <thead><tr><th>Champ</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>target_type <span class="req">*</span></td><td>Label Neo4j. Doit correspondre à un schéma du package.</td></tr>
+              <tr><td>iterate <span class="req">*</span></td><td>Expression JMESPath vers le tableau à itérer dans le JSON source.</td></tr>
+              <tr><td>maps <span class="req">*</span></td><td>Liste de paires <code>from</code>/<code>to</code>. <code>from</code> est un chemin JMESPath relatif à chaque élément.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="schemas">
+          <h2>Schémas</h2>
+          <p>Décrit un type de nœud Neo4j. Utilisé pour le <code>MERGE</code> et la résolution des liens.</p>
+          <pre><code><span class="ky">type</span>: <span class="vl">Article</span>
+<span class="ky">unique_key</span>: <span class="vl">article_id</span>    <span class="cm"># clé de déduplication MERGE</span>
+<span class="ky">fields</span>:
+  <span class="ky">article_id</span>: {<span class="ky">type</span>: <span class="vl">string</span>}
+  <span class="ky">title</span>:      {<span class="ky">type</span>: <span class="vl">string</span>}
+  <span class="ky">author</span>:     {<span class="ky">type</span>: <span class="vl">string</span>}
+<span class="ky">links</span>:                        <span class="cm"># optionnel</span>
+  - <span class="ky">type</span>: <span class="vl">WRITTEN_BY</span>
+    <span class="ky">source_field</span>: <span class="vl">author</span>
+    <span class="ky">target</span>: <span class="vl">Author</span>
+    <span class="ky">target_key</span>: <span class="vl">username</span>
+    <span class="ky">strategy</span>: <span class="vl">match_single</span>  <span class="cm"># ou match_list</span></code></pre>
+          <table class="prop-table">
+            <thead><tr><th>Champ</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>type <span class="req">*</span></td><td>Label Neo4j. Unique dans le package.</td></tr>
+              <tr><td>unique_key <span class="req">*</span></td><td>Champ utilisé comme clé dans le <code>MERGE</code>.</td></tr>
+              <tr><td>fields <span class="req">*</span></td><td>Propriétés du nœud. Valeurs : <code>{type: string|integer|float|boolean}</code>.</td></tr>
+              <tr><td>links <span class="opt">opt</span></td><td><code>match_single</code> : valeur scalaire. <code>match_list</code> : tableau de valeurs.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="computations">
+          <h2>Computations</h2>
+          <p>Tournent après ingestion complète. Comparent les nœuds deux à deux, calculent un score pondéré, et créent une relation si le score ≥ seuil.</p>
+          <pre><code><span class="ky">id</span>: <span class="vl">link_articles_to_projects</span>
+<span class="ky">runs_after</span>: [<span class="vl">demo_articles</span>, <span class="vl">demo_projects</span>]
+<span class="ky">match</span>:
+  <span class="ky">left</span>: <span class="vl">Article</span>
+  <span class="ky">right</span>: <span class="vl">Project</span>
+  <span class="ky">signals</span>:
+    - <span class="ky">type</span>: <span class="vl">keyword_overlap</span>
+      <span class="ky">left_field</span>: <span class="vl">title</span>
+      <span class="ky">right_field</span>: <span class="vl">description</span>
+      <span class="ky">weight</span>: <span class="nb">0.6</span>
+    - <span class="ky">type</span>: <span class="vl">exact</span>
+      <span class="ky">left_field</span>: <span class="vl">author</span>
+      <span class="ky">right_field</span>: <span class="vl">maintainer</span>
+      <span class="ky">weight</span>: <span class="nb">0.4</span>
+  <span class="ky">threshold</span>: <span class="nb">0.2</span>
+<span class="ky">creates</span>:
+  <span class="ky">rel</span>: <span class="vl">LIKELY_RELATED</span>
+  <span class="ky">properties</span>:
+    <span class="ky">confidence</span>: <span class="vl">&lt;score calculé&gt;</span>  <span class="cm"># remplacé par le score réel</span></code></pre>
+          <p>Le score = somme(signal × weight) / somme(weights). Une valeur <code>&lt;...&gt;</code> dans <code>properties</code> est remplacée par le score calculé.</p>
+          <table class="prop-table">
+            <thead><tr><th>Champ</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>id <span class="req">*</span></td><td>Identifiant unique.</td></tr>
+              <tr><td>match.left / right <span class="req">*</span></td><td>Labels Neo4j des nœuds à comparer.</td></tr>
+              <tr><td>match.signals <span class="req">*</span></td><td>Liste de signaux pondérés.</td></tr>
+              <tr><td>match.threshold <span class="req">*</span></td><td>Score minimum (0–1) pour créer la relation.</td></tr>
+              <tr><td>creates.rel <span class="req">*</span></td><td>Type de la relation Neo4j créée.</td></tr>
+              <tr><td>runs_after <span class="opt">opt</span></td><td>Source ids requis pour déclencher la computation.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="exact">
+          <h2>Signal : <code>exact</code></h2>
+          <p>Retourne <code>1.0</code> si les deux valeurs sont égales après normalisation (trim + lowercase), <code>0.0</code> sinon.</p>
+          <pre><code>- <span class="ky">type</span>: <span class="vl">exact</span>
+  <span class="ky">left_field</span>: <span class="vl">author</span>
+  <span class="ky">right_field</span>: <span class="vl">maintainer</span>
+  <span class="ky">weight</span>: <span class="nb">0.4</span></code></pre>
+          <table class="prop-table">
+            <thead><tr><th>Entrée</th><th>Score</th></tr></thead>
+            <tbody>
+              <tr><td><code>"Alice"</code> / <code>"alice"</code></td><td><code>1.0</code></td></tr>
+              <tr><td><code>"alice"</code> / <code>"bob"</code></td><td><code>0.0</code></td></tr>
+              <tr><td><code>null</code> / <code>"alice"</code></td><td><code>0.0</code></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="keyword_overlap">
+          <h2>Signal : <code>keyword_overlap</code></h2>
+          <p>Similarité de Jaccard entre les ensembles de mots. Score = <code>|intersection| / |union|</code>. Insensible à la casse.</p>
+          <pre><code>- <span class="ky">type</span>: <span class="vl">keyword_overlap</span>
+  <span class="ky">left_field</span>: <span class="vl">title</span>
+  <span class="ky">right_field</span>: <span class="vl">description</span>
+  <span class="ky">weight</span>: <span class="nb">0.6</span></code></pre>
+          <table class="prop-table">
+            <thead><tr><th>Entrée</th><th>Score</th></tr></thead>
+            <tbody>
+              <tr><td><code>"Rust CLI tools"</code> / <code>"fast CLI tool in Rust"</code></td><td><code>0.5</code></td></tr>
+              <tr><td><code>"Python async"</code> / <code>"async Python pipelines"</code></td><td><code>0.67</code></td></tr>
+              <tr><td><code>"foo bar"</code> / <code>"baz qux"</code></td><td><code>0.0</code></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+      </div>
+    </div>
   </div>
 
 </main>

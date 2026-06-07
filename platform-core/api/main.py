@@ -72,7 +72,13 @@ def _read_package(package_str: str) -> dict:
 
     def _yamls(subdir: str) -> list[tuple[str, dict]]:
         d = pkg / subdir
-        return [(f.name, yaml.safe_load(f.read_text())) for f in sorted(d.glob("*.yaml"))] if d.exists() else []
+        if not d.exists():
+            return []
+        return [
+            (f.name, data)
+            for f in sorted(d.glob("*.yaml"))
+            if (data := yaml.safe_load(f.read_text()))
+        ]
 
     sources = [
         {
