@@ -16,11 +16,12 @@ _HERE = Path(__file__).parent
 _INDEX_HTML = (_HERE / "templates" / "index.html").read_text(encoding="utf-8")
 
 MOTOR_PATH = Path(os.getenv("MOTOR_YAML", "motor.yaml"))
+_VALID_SUBDIRS = {"sources", "mappings", "schemas", "computations"}
 
 app = FastAPI(title="Loom UI", docs_url="/api/docs")
 
 # ---------------------------------------------------------------------------
-# Run state (in-memory, reset on server restart)
+# Run state
 # ---------------------------------------------------------------------------
 
 _run_state: dict[str, Any] = {
@@ -61,12 +62,17 @@ def _write_motor(data: dict) -> None:
         yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
 
 
+def _list_files(pkg: Path, subdir: str) -> list[str]:
+    d = pkg / subdir
+    return [f.name for f in sorted(d.glob("*.yaml"))] if d.exists() else []
+
+
 def _read_package(package_str: str) -> dict:
     pkg = Path(package_str)
 
-    def _yamls(subdir: str) -> list[dict]:
+    def _yamls(subdir: str) -> list[tuple[str, dict]]:
         d = pkg / subdir
-        return [yaml.safe_load(f.read_text()) for f in sorted(d.glob("*.yaml"))] if d.exists() else []
+        return [(f.name, yaml.safe_load(f.read_text())) for f in sorted(d.glob("*.yaml"))] if d.exists() else []
 
     sources = [
         {
@@ -75,8 +81,9 @@ def _read_package(package_str: str) -> dict:
             "endpoint": s.get("url") or s.get("path"),
             "one_shot": s.get("one_shot", s.get("type") == "static"),
             "interval_seconds": s.get("interval_seconds"),
+            "_file": fname,
         }
-        for s in _yamls("sources")
+        for fname, s in _yamls("sources")
     ]
 
     schemas = [
@@ -85,8 +92,9 @@ def _read_package(package_str: str) -> dict:
             "unique_key": s.get("unique_key"),
             "field_count": len(s.get("fields", {})),
             "link_count": len(s.get("links", [])),
+            "_file": fname,
         }
-        for s in _yamls("schemas")
+        for fname, s in _yamls("schemas")
     ]
 
     computations = [
@@ -106,8 +114,9 @@ def _read_package(package_str: str) -> dict:
                 }
                 for sig in c["match"].get("signals", [])
             ],
+            "_file": fname,
         }
-        for c in _yamls("computations")
+        for fname, c in _yamls("computations")
     ]
 
     return {
@@ -117,7 +126,26 @@ def _read_package(package_str: str) -> dict:
         "sources": sources,
         "schemas": schemas,
         "computations": computations,
+        "files": {s: _list_files(pkg, s) for s in _VALID_SUBDIRS},
     }
+
+
+# ---------------------------------------------------------------------------
+# Helpers — file resolution
+# ---------------------------------------------------------------------------
+
+def _resolve_file(name: str, subdir: str, filename: str) -> Path:
+    if subdir not in _VALID_SUBDIRS:
+        raise HTTPException(400, f"Sous-dossier invalide : {subdir}")
+    if not filename.endswith(".yaml"):
+        raise HTTPException(400, "Seuls les fichiers .yaml sont acceptés")
+    motor = _read_motor()
+    pkg_path = next(
+        (Path(p) for p in motor.get("packages", []) if Path(p).name == name), None
+    )
+    if pkg_path is None:
+        raise HTTPException(404, f"Package '{name}' non trouvé dans motor.yaml")
+    return pkg_path / subdir / filename
 
 
 # ---------------------------------------------------------------------------
@@ -146,13 +174,17 @@ class _AddBody(BaseModel):
 @app.post("/api/packages", status_code=201)
 async def add_package(body: _AddBody) -> dict:
     path = body.path.strip().rstrip("/")
+    # Auto-préfixe packages/ si l'utilisateur tape un nom simple
+    if "/" not in path:
+        path = f"packages/{path}"
+
     motor = _read_motor()
     packages = motor.get("packages", [])
     if path in packages:
         raise HTTPException(409, "Package déjà présent dans motor.yaml")
 
     pkg_path = Path(path)
-    for subdir in ("sources", "mappings", "schemas", "computations"):
+    for subdir in _VALID_SUBDIRS:
         (pkg_path / subdir).mkdir(parents=True, exist_ok=True)
 
     packages.append(path)
@@ -170,6 +202,43 @@ async def remove_package(package_name: str) -> None:
         raise HTTPException(404, "Package non trouvé")
     motor["packages"] = filtered
     _write_motor(motor)
+
+
+# ---------------------------------------------------------------------------
+# Routes — Fichiers YAML
+# ---------------------------------------------------------------------------
+
+@app.get("/api/packages/{name}/files/{subdir}/{filename}")
+async def get_file(name: str, subdir: str, filename: str) -> dict:
+    path = _resolve_file(name, subdir, filename)
+    if not path.exists():
+        raise HTTPException(404, "Fichier non trouvé")
+    return {"content": path.read_text(encoding="utf-8")}
+
+
+class _FileBody(BaseModel):
+    content: str
+
+
+@app.put("/api/packages/{name}/files/{subdir}/{filename}", status_code=204)
+async def save_file(name: str, subdir: str, filename: str, body: _FileBody) -> None:
+    path = _resolve_file(name, subdir, filename)
+    try:
+        yaml.safe_load(body.content)
+    except yaml.YAMLError as exc:
+        raise HTTPException(422, f"YAML invalide : {exc}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body.content, encoding="utf-8")
+
+
+@app.post("/api/packages/{name}/files/{subdir}/{filename}", status_code=201)
+async def create_file(name: str, subdir: str, filename: str) -> dict:
+    path = _resolve_file(name, subdir, filename)
+    if path.exists():
+        raise HTTPException(409, "Fichier déjà existant")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("", encoding="utf-8")
+    return {"content": ""}
 
 
 # ---------------------------------------------------------------------------
