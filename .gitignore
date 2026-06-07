@@ -1,8 +1,8 @@
 # Packages (contenu ignoré sauf le package démo)
 /packages/*
 !/packages/
-!/packages/hackernews/
-!/packages/hackernews/**
+!/packages/demo/
+!/packages/demo/**
 
 # IDE
 .vscode/

@@ -1,0 +1,11 @@
+target_type: Article
+iterate: articles
+maps:
+  - from: id
+    to: article_id
+  - from: title
+    to: title
+  - from: author
+    to: author
+  - from: summary
+    to: summary

@@ -1,0 +1,34 @@
+{
+  "projects": [
+    {
+      "name": "ripgrep",
+      "description": "Fast CLI search tool built in Rust replacing grep",
+      "maintainer": "alice",
+      "language": "Rust"
+    },
+    {
+      "name": "rustls",
+      "description": "Modern TLS library written in Rust focused on safety",
+      "maintainer": "dave",
+      "language": "Rust"
+    },
+    {
+      "name": "asyncpg",
+      "description": "Python async database driver for PostgreSQL pipelines",
+      "maintainer": "bob",
+      "language": "Python"
+    },
+    {
+      "name": "neo4j-driver",
+      "description": "Official Python driver for the Neo4j graph database",
+      "maintainer": "carol",
+      "language": "Python"
+    },
+    {
+      "name": "scrapy",
+      "description": "Python web scraping framework for large scale crawling",
+      "maintainer": "eve",
+      "language": "Python"
+    }
+  ]
+}
