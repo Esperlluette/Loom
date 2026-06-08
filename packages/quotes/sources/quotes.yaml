@@ -1,0 +1,8 @@
+id: quotes_toscrape
+type: http
+url: https://quotes.toscrape.com/
+content_type: text/html      # → HttpAdapter récupère le HTML brut (response.text())
+one_shot: true               # un seul fetch puis l'adaptateur termine
+event_type: page.collected
+processor: html
+mapping: mappings/quote.yaml

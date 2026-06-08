@@ -1,0 +1,11 @@
+type: Author
+unique_key: author
+fields:
+  author: { type: string }
+links:
+  # tags (liste) → N nœuds Topic partagés entre tous les auteurs
+  - type: DISCUSSES
+    target: Topic
+    target_key: name
+    source_field: topics
+    strategy: match_list

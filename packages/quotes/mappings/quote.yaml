@@ -1,0 +1,5 @@
+target_type: Author
+iterate: "div.quote"
+maps:
+  - { from: "small.author",     to: author }
+  - { from: "div.tags a.tag",   to: topics, all: true }   # multi-valeurs → N nœuds Topic
