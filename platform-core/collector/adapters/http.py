@@ -15,10 +15,14 @@ logger = logging.getLogger(__name__)
 
 @register("http")
 class HttpAdapter(AbstractAdapter):
-    """Adaptateur HTTP polling — interroge une URL JSON à intervalle fixe.
+    """Adaptateur HTTP polling — interroge une URL à intervalle fixe.
 
     La session aiohttp est créée une fois pour toute la durée de run()
     et non par requête.
+
+    Le content_type pilote la désérialisation : application/json → dict
+    (response.json()), sinon le corps est récupéré tel quel en str
+    (response.text()) — HTML, XML, texte brut, etc.
     """
 
     def __init__(self, config: dict[str, Any]) -> None:
@@ -63,7 +67,10 @@ class HttpAdapter(AbstractAdapter):
             timeout=aiohttp.ClientTimeout(total=10),
         ) as response:
             response.raise_for_status()
-            data = await response.json()
+            if self._content_type == "application/json":
+                data = await response.json()
+            else:
+                data = await response.text()
 
         doc = RawDocument.create(
             source=self._source_id,

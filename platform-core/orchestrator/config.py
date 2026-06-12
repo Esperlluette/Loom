@@ -40,11 +40,14 @@ def build_registry(motor_path: str | Path) -> MotorConfig:
     with open(motor_path) as f:
         motor = yaml.safe_load(f)
 
+    # Chemins de packages résolus relativement au répertoire de motor.yaml
+    # (racine projet), pas au cwd — l'orchestrateur tourne quel que soit le dossier.
+    root = motor_path.parent
     registry: dict[str, SourceConfig] = {}
     all_computations: list[ComputationConfig] = []
 
     for package_str in motor.get("packages", []):
-        package_path = Path(package_str)
+        package_path = root / package_str
         for source_yaml in sorted((package_path / "sources").glob("*.yaml")):
             with open(source_yaml) as f:
                 source = yaml.safe_load(f)

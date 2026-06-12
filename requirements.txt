@@ -3,6 +3,14 @@ watchfiles
 pyyaml==6.0.2
 jmespath==1.0.1
 neomodel==5.3.3
+beautifulsoup4==4.12.3
+# lxml  # optionnel : parser C plus rapide ; sinon html.parser (stdlib) par défaut
+
+# web ui
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
 
 # tests
 pytest

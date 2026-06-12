@@ -1,8 +1,10 @@
-# Packages (contenu ignoré sauf le package démo)
+# Packages (contenu ignoré sauf les packages de démo)
 /packages/*
 !/packages/
 !/packages/demo/
 !/packages/demo/**
+!/packages/quotes/
+!/packages/quotes/**
 
 # IDE
 .vscode/

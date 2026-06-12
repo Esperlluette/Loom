@@ -1,0 +1,6 @@
+# Config runnable pour la démo end-to-end de scraping HTML.
+# Adapte l'URL Neo4j à ton instance si besoin.
+neo4j: bolt://neo4j:password@localhost:7687
+
+packages:
+  - packages/quotes

@@ -80,3 +80,17 @@ async def test_custom_event_type():
         doc = await _run_once(adapter)
 
     assert doc.type == "custom.event"
+
+
+async def test_html_content_type_is_fetched_as_text():
+    config = {**BASE_CONFIG, "content_type": "text/html"}
+    adapter = HttpAdapter(config)
+    html = "<div class='quote'><small class='author'>Einstein</small></div>"
+
+    with aioresponses() as m:
+        m.get(URL, body=html, content_type="text/html")
+        doc = await _run_once(adapter)
+
+    assert doc.data == html              # pas de response.json() sur du HTML
+    assert isinstance(doc.data, str)
+    assert doc.datacontenttype == "text/html"
