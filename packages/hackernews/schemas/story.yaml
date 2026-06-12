@@ -1,0 +1,17 @@
+type: Story
+unique_key: object_id
+fields:
+  object_id:
+    type: string
+  title:
+    type: string
+  url:
+    type: string
+  author:
+    type: string
+  points:
+    type: integer
+  num_comments:
+    type: integer
+  created_at:
+    type: string

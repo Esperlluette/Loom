@@ -1,0 +1,7 @@
+type: Article
+unique_key: article_id
+fields:
+  article_id: {type: string}
+  title: {type: string}
+  author: {type: string}
+  summary: {type: string}

@@ -1,0 +1,8 @@
+id: hn_top_stories
+type: http
+url: https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30
+event_type: hn.story.collected
+interval_seconds: 300
+one_shot: true
+processor: json
+mapping: mappings/story.yaml

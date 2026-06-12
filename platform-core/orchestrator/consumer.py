@@ -6,21 +6,17 @@ from pathlib import Path
 
 from collector import RawDocument
 from ontology import OntologyEngine
-from processor import JsonProcessor, load_mapping
+from processor import load_mapping, load_processor
 
 from .config import SourceConfig
 
 logger = logging.getLogger(__name__)
 
-_PROCESSORS = {
-    "json": JsonProcessor(),
-}
-
 
 async def consume(
     queue: asyncio.Queue[RawDocument],
     registry: dict[str, SourceConfig],
-    engine: OntologyEngine,
+    engines: dict[Path, OntologyEngine],
 ) -> None:
     """Coroutine consumer — lit la queue et route vers processor puis ontology.
 
@@ -32,7 +28,7 @@ async def consume(
     while True:
         try:
             doc = await queue.get()
-            _handle(doc, registry, engine, mapping_cache)
+            _handle(doc, registry, engines, mapping_cache)
             queue.task_done()
         except asyncio.CancelledError:
             raise
@@ -43,7 +39,7 @@ async def consume(
 def _handle(
     doc: RawDocument,
     registry: dict[str, SourceConfig],
-    engine: OntologyEngine,
+    engines: dict[Path, OntologyEngine],
     mapping_cache: dict[Path, dict],
 ) -> None:
     """Traite un RawDocument : extraction → écriture nœuds → résolution liens."""
@@ -52,8 +48,14 @@ def _handle(
         logger.warning("Source inconnue : %s — document ignoré", doc.source)
         return
 
-    processor = _PROCESSORS.get(config.processor_type)
-    if processor is None:
+    engine = engines.get(config.package_path)
+    if engine is None:
+        logger.warning("Pas d'OntologyEngine pour le package %s — document ignoré", config.package_path)
+        return
+
+    try:
+        processor = load_processor(config.processor_type)
+    except KeyError:
         logger.warning("Processor inconnu : %s — document ignoré", config.processor_type)
         return
 

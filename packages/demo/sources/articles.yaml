@@ -1,0 +1,6 @@
+id: demo_articles
+type: static
+path: data/articles.json
+event_type: demo.article.collected
+processor: json
+mapping: mappings/article.yaml

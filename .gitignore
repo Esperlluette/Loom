@@ -1,6 +1,8 @@
-# Packages (contenu ignoré, dossier tracké)
+# Packages (contenu ignoré sauf le package démo)
 /packages/*
 !/packages/
+!/packages/demo/
+!/packages/demo/**
 
 # IDE
 .vscode/

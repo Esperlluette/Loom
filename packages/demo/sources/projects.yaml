@@ -1,0 +1,6 @@
+id: demo_projects
+type: static
+path: data/projects.json
+event_type: demo.project.collected
+processor: json
+mapping: mappings/project.yaml

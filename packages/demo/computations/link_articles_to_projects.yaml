@@ -1,0 +1,19 @@
+id: link_articles_to_projects
+runs_after: [demo_articles, demo_projects]
+match:
+  left: Article
+  right: Project
+  signals:
+    - type: keyword_overlap
+      left_field: title
+      right_field: description
+      weight: 0.6
+    - type: exact
+      left_field: author
+      right_field: maintainer
+      weight: 0.4
+  threshold: 0.2
+creates:
+  rel: LIKELY_RELATED
+  properties:
+    confidence: <score calculé>

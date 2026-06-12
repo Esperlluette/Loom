@@ -1,0 +1,11 @@
+target_type: Project
+iterate: projects
+maps:
+  - from: name
+    to: name
+  - from: description
+    to: description
+  - from: maintainer
+    to: maintainer
+  - from: language
+    to: language

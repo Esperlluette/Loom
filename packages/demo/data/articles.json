@@ -1,0 +1,34 @@
+{
+  "articles": [
+    {
+      "id": "a1",
+      "title": "Building fast CLI tools with Rust",
+      "author": "alice",
+      "summary": "How to leverage Rust's performance for building command line tools"
+    },
+    {
+      "id": "a2",
+      "title": "Python async patterns for data pipelines",
+      "author": "bob",
+      "summary": "Practical asyncio patterns to build efficient data ingestion pipelines"
+    },
+    {
+      "id": "a3",
+      "title": "Graph databases and knowledge graphs with Neo4j",
+      "author": "carol",
+      "summary": "Storing and querying connected data using graph database technology"
+    },
+    {
+      "id": "a4",
+      "title": "Rust memory safety without garbage collection",
+      "author": "dave",
+      "summary": "Understanding Rust's ownership model and borrow checker"
+    },
+    {
+      "id": "a5",
+      "title": "Async Python web scraping at scale",
+      "author": "bob",
+      "summary": "Using aiohttp and asyncio to scrape thousands of pages concurrently"
+    }
+  ]
+}
