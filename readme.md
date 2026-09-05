@@ -2,7 +2,7 @@
 
 **Generic data ingestion platform for Neo4j graphs.**
 
-Loom collects data from any source, maps it declaratively to a graph ontology, and writes it to Neo4j — without ever hardcoding a domain. Adding a new data source is a YAML file, not a Python class.
+Loom collects data from any source, maps it declaratively to a graph ontology, and writes it to Neo4j — without ever hardcoding a domain. Adding a new data source is a YAML file.
 
 ---
 
